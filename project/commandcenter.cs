@@ -6,14 +6,27 @@ using System.Threading.Tasks;
 
 namespace project
 {
+    public interface ICommand
+    {
+    string name { get; }
+        void Execute(commandcenter center);
+    }
+
     public class commandcenter
     {
+        private readonly Dictionary<string, ICommand> _commands;
 
         public string username  { get ; private set ; }
        public  bool isoperational {  get; private set ; }
       public  int commandsprocessed {  get; private set ; }
         public commandcenter()
         {
+            _commands = new Dictionary<string, ICommand>()
+            {
+                {"help", new HelpCommand() },
+                {"status", new StatusCommand() },
+                {"set_name", new SetNameCommand()},
+            };    
             username = "guest";
             isoperational = true; 
             commandsprocessed = 0;
@@ -50,28 +63,15 @@ namespace project
 
             while (inpout != "exit")
             {
-                switch (inpout)
+              foreach (var command in _commands)
                 {
-                    case "help":
-                        showhelp();
-                        break;
-
-                    case "set_name":
-                        username = setusername();
-                        break;
-
-                    case "status":
-                        showstatus(username, isoperational, commandsprocessed);
-                        break;
-
-                    // ... more cases as needed
-                    case "exit":
-                        break;
-                    default:
-                        Console.WriteLine("enter valde inpout");
-                        break;
-
+                    if (inpout == command.Key)
+                    {
+                        command.Value.Execute(this);
+                    }
+                        
                 }
+                
                 inpout = Console.ReadLine();
             }
 
